@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="flex justify-between items-center mb-8">
+        <h1 class="text-4xl font-bold text-gray-900 dark:text-white">Provider Dashboard</h1>
+        <div class="space-x-4">
+            <a href="{% url 'manage_availability' %}" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition">
+                Manage Availability
+            </a>
+            <a href="{% url 'profile_edit' %}" class="bg-gray-600 text-white px-4 py-2 rounded-lg hover:bg-gray-700 transition">
+                Edit Profile
+            </a>
+            <a href="{% url 'logout' %}" class="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition">
+                Logout
+            </a>
+        </div>
+    </div>
+    
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
+        <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6">Upcoming Appointments</h2>
+        
+        <div class="space-y-4">
+            {% for appointment in appointments %}
+            <div class="border border-gray-200 dark:border-gray-700 rounded-lg p-4">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+                            {{ appointment.patient.get_full_name }}
+                        </h3>
+                        <p class="text-gray-600 dark:text-gray-400 mt-2">
+                            {{ appointment.start_time|date:"F d, Y" }} at {{ appointment.start_time|time:"g:i A" }}
+                        </p>
+                        <span class="inline-block mt-2 px-3 py-1 rounded-full text-sm
+                            {% if appointment.status == 'BOOKED' %}bg-green-100 text-green-800{% elif appointment.status == 'CANCELLED' %}bg-red-100 text-red-800{% else %}bg-gray-100 text-gray-800{% endif %}">
+                            {{ appointment.get_status_display }}
+                        </span>
+                        {% if appointment.notes %}
+                        <p class="text-gray-600 dark:text-gray-400 mt-2">
+                            <strong>Notes:</strong> {{ appointment.notes }}
+                        </p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <p class="text-gray-500 dark:text-gray-400 text-center py-8">No appointments scheduled.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-8">
+        <h1 class="text-4xl font-bold text-gray-900 dark:text-white mb-2">
+            Dr. {{ provider.user.get_full_name }}
+        </h1>
+        {% if provider.specialty %}
+        <p class="text-2xl text-blue-600 dark:text-blue-400 mb-6">{{ provider.specialty.name }}</p>
+        {% endif %}
+        
+        <div class="mb-6">
+            <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-2">About</h2>
+            <p class="text-gray-600 dark:text-gray-400">{{ provider.bio|default:"No bio available." }}</p>
+        </div>
+        
+        <div class="mb-6">
+            <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-2">Qualifications</h2>
+            <p class="text-gray-600 dark:text-gray-400">{{ provider.qualifications|default:"Not specified." }}</p>
+        </div>
+        
+        <div class="mb-6">
+            <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-2">Clinic Address</h2>
+            <p class="text-gray-600 dark:text-gray-400">{{ provider.clinic_address }}</p>
+        </div>
+        
+        <div class="mb-6">
+            <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-2">Availability</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {% for availability in availabilities %}
+                <div class="bg-gray-50 dark:bg-gray-700 p-3 rounded-lg">
+                    <p class="font-semibold text-gray-900 dark:text-white">{{ availability.get_day_of_week_display }}</p>
+                    <p class="text-gray-600 dark:text-gray-400">{{ availability.start_time }} - {{ availability.end_time }}</p>
+                </div>
+                {% empty %}
+                <p class="text-gray-500 dark:text-gray-400">No availability set.</p>
+                {% endfor %}
+            </div>
+        </div>
+        
+        {% if user.is_authenticated and user.role == 'PATIENT' %}
+        <a href="{% url 'book_appointment' provider.user.id %}" 
+           class="inline-block bg-blue-600 text-white px-8 py-3 rounded-lg text-lg font-semibold hover:bg-blue-700 transition">
+            Book Appointment
+        </a>
+        {% elif not user.is_authenticated %}
+        <p class="text-gray-600 dark:text-gray-400">
+            <a href="{% url 'login' %}" class="text-blue-600 hover:underline">Login</a> to book an appointment.
+        </p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

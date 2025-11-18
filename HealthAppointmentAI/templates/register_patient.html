@@ -1,0 +1,149 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-blue-50 via-white to-purple-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
+    <div class="w-full max-w-lg">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <div class="flex justify-center mb-4">
+                <div class="gradient-primary p-4 rounded-2xl">
+                    <i class="fas fa-user-circle text-white text-4xl"></i>
+                </div>
+            </div>
+            <h1 class="text-4xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent mb-2">
+                Patient Registration
+            </h1>
+            <p class="text-gray-600 dark:text-gray-400">Create your account to book appointments</p>
+        </div>
+
+        <!-- Form Card -->
+        <div class="card shadow-2xl p-8 mb-6">
+            <form method="post" class="space-y-5">
+                {% csrf_token %}
+                
+                <!-- Error Messages -->
+                {% if form.non_field_errors %}
+                    <div class="bg-red-50 dark:bg-red-900 border border-red-200 dark:border-red-700 rounded-lg p-4 mb-4">
+                        {% for error in form.non_field_errors %}
+                            <p class="text-red-700 dark:text-red-200 text-sm">{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <!-- Username Field -->
+                <div>
+                    <label for="id_username" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                        Username <span class="text-red-500">*</span>
+                    </label>
+                    {{ form.username }}
+                    {% if form.username.errors %}
+                        <div class="text-red-500 text-sm mt-1">{{ form.username.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <!-- Email Field -->
+                <div>
+                    <label for="id_email" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                        Email <span class="text-red-500">*</span>
+                    </label>
+                    {{ form.email }}
+                    {% if form.email.errors %}
+                        <div class="text-red-500 text-sm mt-1">{{ form.email.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <!-- First & Last Name -->
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label for="id_first_name" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                            First Name <span class="text-red-500">*</span>
+                        </label>
+                        {{ form.first_name }}
+                        {% if form.first_name.errors %}
+                            <div class="text-red-500 text-sm mt-1">{{ form.first_name.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    <div>
+                        <label for="id_last_name" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                            Last Name <span class="text-red-500">*</span>
+                        </label>
+                        {{ form.last_name }}
+                        {% if form.last_name.errors %}
+                            <div class="text-red-500 text-sm mt-1">{{ form.last_name.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Phone & Date of Birth -->
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label for="id_phone_number" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                            Phone Number
+                        </label>
+                        {{ form.phone_number }}
+                        {% if form.phone_number.errors %}
+                            <div class="text-red-500 text-sm mt-1">{{ form.phone_number.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    <div>
+                        <label for="id_date_of_birth" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                            Date of Birth
+                        </label>
+                        {{ form.date_of_birth }}
+                        {% if form.date_of_birth.errors %}
+                            <div class="text-red-500 text-sm mt-1">{{ form.date_of_birth.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Password Field -->
+                <div>
+                    <label for="id_password1" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                        Password <span class="text-red-500">*</span>
+                    </label>
+                    {{ form.password1 }}
+                    {% if form.password1.errors %}
+                        <div class="text-red-500 text-sm mt-1">{{ form.password1.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <!-- Confirm Password Field -->
+                <div>
+                    <label for="id_password2" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                        Confirm Password <span class="text-red-500">*</span>
+                    </label>
+                    {{ form.password2 }}
+                    {% if form.password2.errors %}
+                        <div class="text-red-500 text-sm mt-1">{{ form.password2.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" class="w-full btn-primary py-3 text-lg font-semibold mt-6">
+                    <i class="fas fa-user-plus mr-2"></i>Create Patient Account
+                </button>
+            </form>
+        </div>
+
+        <!-- Sign In Link -->
+        <div class="text-center">
+            <p class="text-gray-600 dark:text-gray-400">
+                Already have an account? 
+                <a href="{% url 'login' %}" class="text-blue-600 dark:text-blue-400 font-semibold hover:underline">
+                    Sign in here
+                </a>
+            </p>
+        </div>
+
+        <!-- Register as Provider Link -->
+        <div class="mt-4 text-center">
+            <p class="text-gray-600 dark:text-gray-400 text-sm">
+                Are you a healthcare provider? 
+                <a href="{% url 'register_provider' %}" class="text-purple-600 dark:text-purple-400 font-semibold hover:underline">
+                    Register as provider
+                </a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

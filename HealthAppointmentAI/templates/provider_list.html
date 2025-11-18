@@ -1,0 +1,177 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<!-- Hero Section for Provider List -->
+<div class="bg-gradient-to-r from-blue-600 to-purple-600 text-white py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <h1 class="text-5xl font-bold mb-4">Find Your Perfect Provider</h1>
+        <p class="text-xl text-blue-100">Browse our network of trusted healthcare professionals</p>
+    </div>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <!-- Search & Filter Section -->
+    <div class="mb-12">
+        <form method="get" class="card p-8 shadow-lg">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div class="relative">
+                    <label class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                        <i class="fas fa-search mr-2"></i>Search Provider
+                    </label>
+                    <input type="text" name="search" value="{{ search_query }}" 
+                           placeholder="By name or keywords"
+                           class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
+                </div>
+
+                <div class="relative">
+                    <label class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                        <i class="fas fa-map-marker-alt mr-2"></i>Location
+                    </label>
+                    <input id="location-input" name="location" value="{{ location_filter }}" autocomplete="off"
+                           placeholder="City or clinic"
+                           class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
+                    <div id="location-suggestions" class="absolute z-50 bg-white dark:bg-gray-700 rounded-lg shadow-lg mt-2 hidden w-full"></div>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                        <i class="fas fa-stethoscope mr-2"></i>Specialty
+                    </label>
+                    <select name="specialty" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
+                        <option value="">All Specialties</option>
+                        {% for specialty in specialties %}
+                        <option value="{{ specialty.id }}" {% if specialty_filter == specialty.id|stringformat:'s' %}selected{% endif %}>
+                            {{ specialty.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="flex items-end">
+                    <button type="submit" class="w-full btn-primary py-3 rounded-lg font-semibold">
+                        <i class="fas fa-filter mr-2"></i>Search
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Providers Grid -->
+    <div class="mb-12">
+        {% if providers %}
+        <div class="mb-6">
+            <p class="text-gray-600 dark:text-gray-400 text-sm">
+                <i class="fas fa-info-circle mr-2"></i>Found <span class="font-bold text-lg text-blue-600">{{ providers|length }}</span> provider(s)
+            </p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {% for provider in providers %}
+            <div class="card provider-card overflow-hidden hover:shadow-2xl transition-all duration-300">
+                <!-- Provider Avatar -->
+                <div class="h-24 bg-gradient-to-r from-blue-500 to-purple-600 flex items-center justify-center relative">
+                    <div class="absolute -bottom-12 left-1/2 transform -translate-x-1/2 w-24 h-24 rounded-full border-4 border-white dark:border-gray-800 gradient-primary flex items-center justify-center text-white text-3xl font-bold shadow-lg">
+                        {{ provider.user.first_name|first|upper }}{{ provider.user.last_name|first|upper }}
+                    </div>
+                </div>
+                
+                <!-- Provider Info -->
+                <div class="p-6 pt-16">
+                    <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-1 text-center">
+                        Dr. {{ provider.user.get_full_name }}
+                    </h3>
+                    {% if provider.specialty %}
+                    <p class="text-center text-blue-600 dark:text-blue-400 font-semibold mb-3">
+                        <i class="fas fa-briefcase-medical mr-1"></i>{{ provider.specialty.name }}
+                    </p>
+                    {% endif %}
+                    
+                    <!-- Bio -->
+                    {% if provider.bio %}
+                    <p class="text-gray-600 dark:text-gray-400 text-sm mb-4 text-center min-h-12">
+                        {{ provider.bio|truncatewords:15 }}
+                    </p>
+                    {% endif %}
+                    
+                    <!-- Location -->
+                    <p class="text-gray-600 dark:text-gray-400 text-sm mb-4 text-center">
+                        <i class="fas fa-map-marker-alt text-red-500 mr-2"></i>{{ provider.clinic_address|truncatewords:6 }}
+                    </p>
+                    
+                    <!-- Rating -->
+                    {% if provider.rating %}
+                    <div class="flex justify-center items-center mb-4 text-yellow-400">
+                        <i class="fas fa-star"></i>
+                        <span class="ml-2 text-gray-900 dark:text-white font-semibold">{{ provider.rating }}/5</span>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Action Buttons -->
+                    <div class="flex gap-3">
+                        <a href="{% url 'provider_detail' provider.user.id %}" 
+                           class="flex-1 text-center btn-primary py-2 rounded-lg font-semibold transition">
+                            <i class="fas fa-user mr-1"></i>View Profile
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <!-- Empty State -->
+        <div class="text-center py-16">
+            <div class="mb-4">
+                <i class="fas fa-search text-6xl text-gray-300 dark:text-gray-600 mb-4"></i>
+            </div>
+            <p class="text-xl text-gray-600 dark:text-gray-400 mb-4">No providers found</p>
+            <p class="text-gray-500 dark:text-gray-500 mb-6">Try adjusting your search filters</p>
+            <a href="{% url 'provider_list' %}" class="btn-primary px-8 py-3 rounded-lg">
+                <i class="fas fa-redo mr-2"></i>Reset Filters
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Simple debounce helper
+function debounce(fn, wait){
+    let t; return function(...args){ clearTimeout(t); t = setTimeout(()=>fn.apply(this,args), wait); };
+}
+
+(function(){
+    const input = document.getElementById('location-input');
+    const box = document.getElementById('location-suggestions');
+    if(!input || !box) return;
+
+    input.addEventListener('input', debounce(async function(e){
+        const q = input.value.trim();
+        if(!q || q.length < 2){ box.classList.add('hidden'); box.innerHTML = ''; return; }
+        try{
+            const res = await fetch(`/api/location-autocomplete/?q=${encodeURIComponent(q)}`);
+            if(!res.ok) return;
+            const list = await res.json();
+            if(!list || !list.length){ box.classList.add('hidden'); box.innerHTML = ''; return; }
+            box.innerHTML = '';
+            list.slice(0,8).forEach(item => {
+                const el = document.createElement('div');
+                el.className = 'px-3 py-2 hover:bg-gray-100 dark:hover:bg-gray-600 cursor-pointer text-sm';
+                el.textContent = item;
+                el.addEventListener('click', function(){ input.value = item; box.classList.add('hidden'); });
+                box.appendChild(el);
+            });
+            // position box below input
+            const rect = input.getBoundingClientRect();
+            box.style.left = rect.left + 'px';
+            box.style.top = (rect.bottom + window.scrollY) + 'px';
+            box.style.width = Math.min(400, rect.width) + 'px';
+            box.classList.remove('hidden');
+        }catch(err){ console.error(err); }
+    }, 220));
+
+    // hide when clicking outside
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target !== input){ box.classList.add('hidden'); } });
+})();
+</script>
+{% endblock %}

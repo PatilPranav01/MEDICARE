@@ -1,0 +1,4 @@
+Django==5.2.8
+python-decouple
+dj-database-url
+google-generativeai

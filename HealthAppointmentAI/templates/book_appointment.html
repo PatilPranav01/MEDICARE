@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <h1 class="text-4xl font-bold text-gray-900 dark:text-white mb-8">Book Appointment</h1>
+    
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-8 mb-8">
+        <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">
+            Dr. {{ provider.get_full_name }}
+        </h2>
+        
+        <div class="mb-6">
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Available Times</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {% for availability in availabilities %}
+                <div class="bg-gray-50 dark:bg-gray-700 p-3 rounded-lg">
+                    <p class="font-semibold text-gray-900 dark:text-white">{{ availability.get_day_of_week_display }}</p>
+                    <p class="text-gray-600 dark:text-gray-400">{{ availability.start_time }} - {{ availability.end_time }}</p>
+                </div>
+                {% empty %}
+                <p class="text-gray-500 dark:text-gray-400">No availability set.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-8">
+        <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-6">Select Appointment Time</h3>
+        <form method="post" class="space-y-4">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <div class="flex gap-4">
+                <button type="submit" class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition">
+                    Book Appointment
+                </button>
+                <a href="{% url 'provider_detail' provider.id %}" class="bg-gray-600 text-white px-6 py-2 rounded-lg hover:bg-gray-700 transition">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
